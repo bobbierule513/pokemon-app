@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
-import { useLocation, Link } from "wouter";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PokemonCard } from "@/components/pokemon-card";
 import { SearchFilters } from "@/components/search-filters";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
@@ -13,7 +12,7 @@ import {
   useFavoritePokemon,
 } from "@/hooks/use-pokemon";
 import { useFavorites } from "@/hooks/use-favorites";
-import { PokemonFilters } from "@/shared/schema";
+import type { PokemonFilters, Pokemon } from "@/shared/schema";
 import {
   Database,
   Heart,
@@ -23,11 +22,13 @@ import {
   List,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Footer } from "@/components/footer";
 
 export default function PokemonList() {
-  const [location, navigate] = useLocation();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const { favorites } = useFavorites();
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const loadingRef = useRef<HTMLDivElement>(null);
 
   // Parse URL params to get filters
   const [filters, setFilters] = useState<PokemonFilters>(() => {
@@ -41,7 +42,7 @@ export default function PokemonList() {
     };
   });
 
-  // Update URL when filters change
+  // Update URL when filters change (excluding page for infinite scroll)
   useEffect(() => {
     const params = new URLSearchParams();
 
@@ -50,8 +51,6 @@ export default function PokemonList() {
     if (filters.generation) params.set("generation", filters.generation);
     if (filters.sortBy && filters.sortBy !== "id")
       params.set("sort", filters.sortBy);
-    if (filters.page && filters.page > 1)
-      params.set("page", filters.page.toString());
 
     const newUrl = params.toString() ? `?${params.toString()}` : "";
     const currentUrl = window.location.search;
@@ -63,7 +62,7 @@ export default function PokemonList() {
         `${window.location.pathname}${newUrl}`
       );
     }
-  }, [filters]);
+  }, [filters.search, filters.type, filters.generation, filters.sortBy]);
 
   // Fetch data based on filters
   const searchQuery = filters.search;
@@ -80,6 +79,37 @@ export default function PokemonList() {
     error: listError,
     refetch: refetchList,
   } = usePokemonList(filters);
+
+  // Accumulate Pokemon data for infinite scroll
+  const [accumulatedPokemon, setAccumulatedPokemon] = useState<Pokemon[]>([]);
+
+  // Update accumulated Pokemon when new data arrives
+  useEffect(() => {
+    if (pokemonListData?.detailedResults) {
+      if (filters.page === 1) {
+        // Reset on first page
+        setAccumulatedPokemon(pokemonListData.detailedResults);
+      } else {
+        // Append new results
+        setAccumulatedPokemon((prev) => [
+          ...prev,
+          ...pokemonListData.detailedResults,
+        ]);
+      }
+    }
+  }, [pokemonListData?.detailedResults, filters.page]);
+
+  // Reset accumulated Pokemon when filters change
+  useEffect(() => {
+    if (
+      filters.search ||
+      filters.type ||
+      filters.generation ||
+      filters.sortBy !== "id"
+    ) {
+      setAccumulatedPokemon([]);
+    }
+  }, [filters.search, filters.type, filters.generation, filters.sortBy]);
 
   // Determine which data to use
   const showFavoritesOnly = filters.search === "favorites";
@@ -102,9 +132,7 @@ export default function PokemonList() {
   const favoritesError =
     showFavoritesOnly && favoriteQueries.find((q) => q.error)?.error;
 
-  const rawPokemonList = isSearchMode
-    ? searchResults
-    : pokemonListData?.detailedResults;
+  const rawPokemonList = isSearchMode ? searchResults : accumulatedPokemon;
   const isLoading = isSearchMode
     ? isSearching
     : showFavoritesOnly
@@ -125,8 +153,46 @@ export default function PokemonList() {
   });
 
   const handleFiltersChange = (newFilters: PokemonFilters) => {
+    // Reset to page 1 when filters change (except for page changes)
+    if (newFilters.page === undefined) {
+      newFilters.page = 1;
+    }
     setFilters(newFilters);
   };
+
+  // Infinite scroll callback
+  const loadMore = useCallback(() => {
+    if (!isSearchMode && !showFavoritesOnly && pokemonListData) {
+      const nextPage = (filters.page || 1) + 1;
+      const totalPages = Math.ceil(pokemonListData.count / 20);
+
+      if (nextPage <= totalPages) {
+        handleFiltersChange({ ...filters, page: nextPage });
+      }
+    }
+  }, [filters, isSearchMode, showFavoritesOnly, pokemonListData]);
+
+  // Set up intersection observer for infinite scroll
+  useEffect(() => {
+    if (loadingRef.current) {
+      observerRef.current = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && !isLoading) {
+            loadMore();
+          }
+        },
+        { threshold: 0.1 }
+      );
+
+      observerRef.current.observe(loadingRef.current);
+    }
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
+  }, [loadMore, isLoading]);
 
   // Handle favorites-only display
   const displayedPokemon = showFavoritesOnly
@@ -135,7 +201,7 @@ export default function PokemonList() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
         <Header favoritesCount={favorites.length} />
         <SearchFilters
           filters={filters}
@@ -144,19 +210,19 @@ export default function PokemonList() {
         />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Card className="border-red-200">
+          <Card className="border-destructive/20 bg-white/90 backdrop-blur-md shadow-lg">
             <CardContent className="p-8 text-center">
-              <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 Oops! Something went wrong
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-muted-foreground mb-6">
                 {error.message ||
                   "Failed to load Pokemon data. Please check your connection and try again."}
               </p>
               <Button
                 onClick={() => refetch()}
-                className="bg-pokeball-red hover:bg-red-700"
+                className="bg-gradient-primary hover:opacity-90 text-white"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Try Again
@@ -169,7 +235,7 @@ export default function PokemonList() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
       <Header favoritesCount={favorites.length} />
       <SearchFilters
         filters={filters}
@@ -181,10 +247,10 @@ export default function PokemonList() {
         {/* Results Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-4">
-            <h2 className="text-2xl font-bold text-gray-900">
+            <h2 className="text-2xl font-bold text-gradient">
               {showFavoritesOnly ? (
                 <>
-                  <Heart className="h-6 w-6 inline mr-2 text-pokeball-red" />
+                  <Heart className="h-6 w-6 inline mr-2 text-destructive" />
                   My Favorites ({displayedPokemon.length})
                 </>
               ) : (
@@ -192,10 +258,9 @@ export default function PokemonList() {
               )}
             </h2>
             {!isSearchMode && pokemonListData && (
-              <div className="hidden sm:block text-sm text-gray-500">
-                Showing {((filters.page || 1) - 1) * 20 + 1}-
-                {Math.min((filters.page || 1) * 20, pokemonListData.count)} of{" "}
-                {pokemonListData.count.toLocaleString()}
+              <div className="hidden sm:block text-sm text-muted-foreground">
+                Showing {accumulatedPokemon.length} of{" "}
+                {pokemonListData.count.toLocaleString()} Pokemon
               </div>
             )}
           </div>
@@ -206,7 +271,9 @@ export default function PokemonList() {
               size="sm"
               onClick={() => setViewMode("grid")}
               className={
-                viewMode === "grid" ? "bg-pokeball-red hover:bg-red-700" : ""
+                viewMode === "grid"
+                  ? "bg-gradient-primary hover:opacity-90 text-white shadow-lg"
+                  : "hover:bg-accent shadow-sm"
               }
             >
               <Grid3X3 className="h-4 w-4" />
@@ -216,7 +283,9 @@ export default function PokemonList() {
               size="sm"
               onClick={() => setViewMode("list")}
               className={
-                viewMode === "list" ? "bg-pokeball-red hover:bg-red-700" : ""
+                viewMode === "list"
+                  ? "bg-gradient-primary hover:opacity-90 text-white shadow-lg"
+                  : "hover:bg-accent shadow-sm"
               }
             >
               <List className="h-4 w-4" />
@@ -229,21 +298,24 @@ export default function PokemonList() {
 
         {/* Empty State */}
         {!isLoading && displayedPokemon.length === 0 && (
-          <Card>
+          <Card className="bg-white/90 backdrop-blur-md shadow-lg">
             <CardContent className="p-8 text-center">
-              <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 {showFavoritesOnly ? "No favorites yet" : "No Pokemon Found"}
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-muted-foreground mb-6">
                 {showFavoritesOnly
                   ? "Start exploring and add Pokemon to your favorites!"
                   : "Try adjusting your search criteria or clearing your filters to see more results."}
               </p>
               {!showFavoritesOnly && (
                 <Button
-                  onClick={() => handleFiltersChange({ page: 1 })}
-                  className="bg-pokeball-blue hover:bg-blue-700"
+                  onClick={() => {
+                    setAccumulatedPokemon([]);
+                    handleFiltersChange({ page: 1 });
+                  }}
+                  className="bg-gradient-secondary hover:opacity-90 text-white"
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
                   Clear All Filters
@@ -269,59 +341,77 @@ export default function PokemonList() {
               ))}
             </div>
 
-            {/* Pagination */}
+            {/* Infinite Scroll Loading Indicator */}
             {!isSearchMode && !showFavoritesOnly && pokemonListData && (
-              <PaginationControls
-                currentPage={filters.page || 1}
-                totalCount={pokemonListData.count}
-                pageSize={20}
-                onPageChange={(page) =>
-                  handleFiltersChange({ ...filters, page })
-                }
-              />
+              <div
+                ref={loadingRef}
+                className="flex justify-center items-center py-8"
+              >
+                {isLoadingList && (
+                  <div className="flex items-center space-x-2 text-muted-foreground">
+                    <RefreshCw className="h-5 w-5 animate-spin" />
+                    <span>Loading more Pokemon...</span>
+                  </div>
+                )}
+                {!isLoadingList &&
+                  accumulatedPokemon.length < pokemonListData.count && (
+                    <div className="text-muted-foreground text-sm">
+                      Scroll down to load more Pokemon
+                    </div>
+                  )}
+                {!isLoadingList &&
+                  accumulatedPokemon.length >= pokemonListData.count && (
+                    <div className="text-muted-foreground text-sm">
+                      You've reached the end! All Pokemon loaded.
+                    </div>
+                  )}
+              </div>
             )}
           </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }
 
 function Header({ favoritesCount }: { favoritesCount: number }) {
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <header className="bg-white/95 backdrop-blur-md shadow-lg border-b border-border/50 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-between items-center h-20">
           <Link href="/" className="flex items-center space-x-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-pokeball-red to-pokeball-blue rounded-full flex items-center justify-center">
-                <Database className="text-white text-lg" />
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-lg">
+                <Database className="text-white text-xl" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">
+                <h1 className="text-2xl font-bold text-gradient">
                   Pokemon Explorer
                 </h1>
-                <p className="text-sm text-gray-500">Resource Explorer</p>
+                <p className="text-sm text-muted-foreground font-medium">
+                  Resource Explorer
+                </p>
               </div>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-6">
+          <nav className="hidden md:flex items-center space-x-8">
             <Link
               href="/"
-              className="text-gray-600 hover:text-pokeball-red transition-colors duration-200 font-medium"
+              className="text-muted-foreground hover:text-primary transition-colors duration-200 font-semibold text-base flex items-center px-4 py-2 rounded-lg hover:bg-accent/50"
             >
-              <Grid3X3 className="inline h-4 w-4 mr-2" />
+              <Grid3X3 className="inline h-5 w-5 mr-2" />
               All Pokemon
             </Link>
             <Link
               href="/?q=favorites"
-              className="text-gray-600 hover:text-pokeball-red transition-colors duration-200 font-medium flex items-center"
+              className="text-muted-foreground hover:text-primary transition-colors duration-200 font-semibold text-base flex items-center px-4 py-2 rounded-lg hover:bg-accent/50"
             >
-              <Heart className="h-4 w-4 mr-2" />
+              <Heart className="h-5 w-5 mr-2" />
               Favorites
               {favoritesCount > 0 && (
-                <span className="bg-pokeball-red text-white text-xs px-2 py-1 rounded-full ml-1">
+                <span className="bg-gradient-primary text-white text-xs px-2.5 py-1 rounded-full ml-2 shadow-sm font-bold">
                   {favoritesCount}
                 </span>
               )}
@@ -330,83 +420,5 @@ function Header({ favoritesCount }: { favoritesCount: number }) {
         </div>
       </div>
     </header>
-  );
-}
-
-function PaginationControls({
-  currentPage,
-  totalCount,
-  pageSize,
-  onPageChange,
-}: {
-  currentPage: number;
-  totalCount: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
-}) {
-  const totalPages = Math.ceil(totalCount / pageSize);
-
-  if (totalPages <= 1) return null;
-
-  const startPage = Math.max(1, currentPage - 2);
-  const endPage = Math.min(totalPages, currentPage + 2);
-
-  return (
-    <Card>
-      <CardContent className="flex items-center justify-between px-6 py-4">
-        <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </Button>
-          <Button
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className="bg-pokeball-red hover:bg-red-700"
-          >
-            Next
-          </Button>
-        </div>
-
-        <div className="hidden sm:flex items-center space-x-1">
-          {Array.from(
-            { length: endPage - startPage + 1 },
-            (_, i) => startPage + i
-          ).map((page) => (
-            <Button
-              key={page}
-              variant={page === currentPage ? "default" : "outline"}
-              size="sm"
-              onClick={() => onPageChange(page)}
-              className={
-                page === currentPage ? "bg-pokeball-red hover:bg-red-700" : ""
-              }
-            >
-              {page}
-            </Button>
-          ))}
-
-          {endPage < totalPages && (
-            <>
-              <span className="text-gray-400 px-2">...</span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onPageChange(totalPages)}
-              >
-                {totalPages}
-              </Button>
-            </>
-          )}
-        </div>
-
-        <div className="text-sm text-gray-500">
-          Page {currentPage} of {totalPages}
-        </div>
-      </CardContent>
-    </Card>
   );
 }

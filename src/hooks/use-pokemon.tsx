@@ -1,5 +1,5 @@
 import { useQuery, useQueries } from "@tanstack/react-query";
-import { Pokemon, PokemonFilters, AbilityDetail } from "@/shared/schema";
+import type { Pokemon, PokemonFilters } from "@/shared/schema";
 import { pokemonAPI } from "@/lib/pokemon-api";
 import { useMemo } from "react";
 
@@ -23,6 +23,7 @@ export function usePokemonList(filters: PokemonFilters) {
       return {
         ...response,
         detailedResults: detailedPokemon,
+        page: filters.page || 1,
       };
     },
     staleTime: 5 * 60 * 1000, // 5 minutes

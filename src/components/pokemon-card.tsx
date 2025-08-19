@@ -1,4 +1,4 @@
-import { Pokemon } from "@/shared/schema";
+import type { Pokemon } from "@/shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +32,7 @@ export function PokemonCard({ pokemon }: PokemonCardProps) {
 
   return (
     <Link href={`/pokemon/${pokemon.id}`}>
-      <Card className="group cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-gray-200 overflow-hidden">
+      <Card className="group cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2 border-border/50 bg-white/90 backdrop-blur-md overflow-hidden hover:border-primary/30 hover:bg-white/95">
         <div className="relative">
           {/* Pokemon Image with Type Background */}
           <div
@@ -59,7 +59,7 @@ export function PokemonCard({ pokemon }: PokemonCardProps) {
               variant="ghost"
               className={cn(
                 "absolute top-3 right-3 w-8 h-8 rounded-full p-0 hover:bg-white/30 transition-colors duration-200",
-                isFav ? "bg-red-500 hover:bg-red-600" : "bg-white/20"
+                isFav ? "bg-gradient-primary hover:opacity-90" : "bg-white/20"
               )}
               onClick={handleFavoriteClick}
             >
@@ -74,25 +74,25 @@ export function PokemonCard({ pokemon }: PokemonCardProps) {
 
           {/* Pokemon ID Badge */}
           <div className="absolute -bottom-4 left-4">
-            <div className="bg-white rounded-lg px-3 py-1 shadow-sm border text-sm font-medium text-gray-600">
+            <div className="bg-white/95 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow-lg border border-border/50 text-sm font-bold text-primary">
               #{pokemon.id.toString().padStart(3, "0")}
             </div>
           </div>
         </div>
 
-        <CardContent className="p-4 pt-6">
-          <h3 className="font-bold text-lg text-gray-900 mb-2 group-hover:text-pokeball-red transition-colors duration-200 capitalize">
+        <CardContent className="p-5 pt-7">
+          <h3 className="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors duration-200 capitalize">
             {pokemon.name}
           </h3>
 
           {/* Type Badges */}
-          <div className="flex flex-wrap gap-1 mb-3">
+          <div className="flex flex-wrap gap-2 mb-4">
             {pokemon.types.map((type) => (
               <Badge
                 key={type.type.name}
                 variant="secondary"
                 className={cn(
-                  "text-xs font-medium capitalize",
+                  "text-xs font-semibold capitalize px-3 py-1.5 shadow-sm",
                   type.type.name === "fire" && "bg-orange-100 text-orange-800",
                   type.type.name === "water" && "bg-blue-100 text-blue-800",
                   type.type.name === "grass" && "bg-green-100 text-green-800",
@@ -123,7 +123,7 @@ export function PokemonCard({ pokemon }: PokemonCardProps) {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
+          <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
             <div>
               <span className="font-medium">Height:</span>{" "}
               <span>{(pokemon.height / 10).toFixed(1)}m</span>

@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Search, X, Heart } from "lucide-react";
-import { PokemonFilters } from "@/shared/schema";
+import type { PokemonFilters } from "@/shared/schema";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 interface SearchFiltersProps {
@@ -94,25 +94,25 @@ export function SearchFilters({
   };
 
   return (
-    <section className="bg-white shadow-sm border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+    <section className="bg-white/95 backdrop-blur-md shadow-lg border-b border-border/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
           {/* Search Bar */}
           <div className="relative flex-1 max-w-md">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-4 w-4 text-gray-400" />
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-muted-foreground" />
             </div>
             <Input
               type="text"
               placeholder="Search Pokemon... (e.g., Pikachu)"
-              className="pl-10 border-gray-300 focus:ring-2 focus:ring-pokeball-red focus:border-pokeball-red"
+              className="pl-12 pr-4 py-3 text-base focus:ring-2 focus:ring-primary focus:border-primary rounded-xl border-border/50"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
             />
           </div>
 
           {/* Filters and Sort */}
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             <Button
               variant={filters.search === "favorites" ? "default" : "outline"}
               onClick={() => {
@@ -129,12 +129,12 @@ export function SearchFilters({
               }}
               className={
                 filters.search === "favorites"
-                  ? "bg-pokeball-red hover:bg-red-700"
-                  : "border-gray-300 hover:bg-gray-50"
+                  ? "bg-gradient-primary hover:opacity-90 text-white shadow-lg px-6 py-2.5"
+                  : "hover:bg-accent shadow-sm px-6 py-2.5"
               }
             >
               <Heart
-                className={`h-4 w-4 mr-2 ${
+                className={`h-5 w-5 mr-2 ${
                   filters.search === "favorites" ? "fill-white" : ""
                 }`}
               />
@@ -145,7 +145,7 @@ export function SearchFilters({
               value={filters.type || "all"}
               onValueChange={handleTypeChange}
             >
-              <SelectTrigger className="w-[140px] border-gray-300 focus:ring-pokeball-red">
+              <SelectTrigger className="w-[160px] focus:ring-primary rounded-xl border-border/50">
                 <SelectValue placeholder="All Types" />
               </SelectTrigger>
               <SelectContent>
@@ -175,7 +175,7 @@ export function SearchFilters({
               value={filters.generation || "all"}
               onValueChange={handleGenerationChange}
             >
-              <SelectTrigger className="w-[160px] border-gray-300 focus:ring-pokeball-red">
+              <SelectTrigger className="w-[180px] focus:ring-primary rounded-xl border-border/50">
                 <SelectValue placeholder="All Generations" />
               </SelectTrigger>
               <SelectContent>
@@ -192,7 +192,7 @@ export function SearchFilters({
               value={filters.sortBy || "id"}
               onValueChange={handleSortChange}
             >
-              <SelectTrigger className="w-[140px] border-gray-300 focus:ring-pokeball-red">
+              <SelectTrigger className="w-[160px] focus:ring-primary rounded-xl border-border/50">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
@@ -206,9 +206,9 @@ export function SearchFilters({
             <Button
               variant="outline"
               onClick={clearFilters}
-              className="border-gray-300 hover:bg-gray-50"
+              className="hover:bg-accent shadow-sm px-6 py-2.5"
             >
-              <X className="h-4 w-4 mr-2" />
+              <X className="h-5 w-5 mr-2" />
               Clear
             </Button>
           </div>
@@ -216,16 +216,16 @@ export function SearchFilters({
 
         {/* Active Filters Display */}
         {activeFilters.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-3">
             {activeFilters.map((filter) => (
               <Badge
                 key={filter.key}
                 variant="secondary"
-                className="bg-pokeball-red text-white hover:bg-red-700"
+                className="bg-gradient-primary text-white hover:opacity-90 px-4 py-2 rounded-xl shadow-sm"
               >
                 {filter.label}
                 <button
-                  className="ml-2 hover:bg-red-700 rounded-full p-0.5"
+                  className="ml-2 hover:bg-white/20 rounded-full p-0.5"
                   onClick={() => removeFilter(filter.key)}
                 >
                   <X className="h-3 w-3" />
@@ -237,7 +237,7 @@ export function SearchFilters({
 
         {/* Results count */}
         {typeof resultCount === "number" && (
-          <div className="mt-4 text-sm text-gray-600">
+          <div className="mt-6 text-base font-medium text-muted-foreground">
             {resultCount === 0
               ? "No Pokemon found"
               : `${resultCount} Pokemon found`}

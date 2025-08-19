@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -47,41 +46,43 @@
   --color-fire-orange: var(--fire-orange);
   --color-water-blue: var(--water-blue);
   --color-psychic-pink: var(--psychic-pink);
+  --color-fairy-purple: var(--fairy-purple);
+  --color-dragon-purple: var(--dragon-purple);
 }
 
 :root {
   --background: hsl(0 0% 100%);
-  --foreground: hsl(210 25% 7.8431%);
-  --card: hsl(180 6.6667% 97.0588%);
-  --card-foreground: hsl(210 25% 7.8431%);
+  --foreground: hsl(240 10% 3.9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(240 10% 3.9%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(210 25% 7.8431%);
-  --primary: hsl(203.8863 88.2845% 53.1373%);
+  --popover-foreground: hsl(240 10% 3.9%);
+  --primary: hsl(262 83% 58%);
   --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(210 25% 7.8431%);
-  --secondary-foreground: hsl(0 0% 100%);
-  --muted: hsl(240 1.9608% 90%);
-  --muted-foreground: hsl(210 25% 7.8431%);
-  --accent: hsl(211.5789 51.3514% 92.7451%);
-  --accent-foreground: hsl(203.8863 88.2845% 53.1373%);
-  --destructive: hsl(356.3033 90.5579% 54.3137%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(201.4286 30.4348% 90.9804%);
-  --input: hsl(200 23.0769% 97.451%);
-  --ring: hsl(202.8169 89.1213% 53.1373%);
-  --chart-1: hsl(203.8863 88.2845% 53.1373%);
-  --chart-2: hsl(159.7826 100% 36.0784%);
-  --chart-3: hsl(42.029 92.8251% 56.2745%);
-  --chart-4: hsl(147.1429 78.5047% 41.9608%);
-  --chart-5: hsl(341.4894 75.2% 50.9804%);
-  --sidebar: hsl(180 6.6667% 97.0588%);
-  --sidebar-foreground: hsl(210 25% 7.8431%);
-  --sidebar-primary: hsl(203.8863 88.2845% 53.1373%);
+  --secondary: hsl(240 4.8% 95.9%);
+  --secondary-foreground: hsl(240 5.9% 10%);
+  --muted: hsl(240 4.8% 95.9%);
+  --muted-foreground: hsl(240 3.8% 46.1%);
+  --accent: hsl(240 4.8% 95.9%);
+  --accent-foreground: hsl(240 5.9% 10%);
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(240 5.9% 90%);
+  --input: hsl(240 5.9% 90%);
+  --ring: hsl(262 83% 58%);
+  --chart-1: hsl(262 83% 58%);
+  --chart-2: hsl(142 76% 36%);
+  --chart-3: hsl(45 93% 47%);
+  --chart-4: hsl(21 90% 48%);
+  --chart-5: hsl(199 89% 48%);
+  --sidebar: hsl(0 0% 100%);
+  --sidebar-foreground: hsl(240 10% 3.9%);
+  --sidebar-primary: hsl(262 83% 58%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(211.5789 51.3514% 92.7451%);
-  --sidebar-accent-foreground: hsl(203.8863 88.2845% 53.1373%);
-  --sidebar-border: hsl(205 25% 90.5882%);
-  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+  --sidebar-accent: hsl(240 4.8% 95.9%);
+  --sidebar-accent-foreground: hsl(240 5.9% 10%);
+  --sidebar-border: hsl(240 5.9% 90%);
+  --sidebar-ring: hsl(262 83% 58%);
   --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "Fira Code", monospace;
@@ -102,49 +103,51 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
-  /* Pokemon theme colors */
-  --pokeball-red: hsl(0 75% 42%);
-  --pokeball-blue: hsl(217 78% 51%);
-  --electric-yellow: hsl(45 95% 47%);
-  --grass-green: hsl(142 73% 42%);
-  --fire-orange: hsl(21 88% 46%);
+  /* Pokemon theme colors - Updated with vibrant palette */
+  --pokeball-red: hsl(0 84% 60%);
+  --pokeball-blue: hsl(217 91% 60%);
+  --electric-yellow: hsl(45 93% 47%);
+  --grass-green: hsl(142 76% 36%);
+  --fire-orange: hsl(21 90% 48%);
   --water-blue: hsl(199 89% 48%);
   --psychic-pink: hsl(322 65% 55%);
+  --fairy-purple: hsl(262 83% 58%);
+  --dragon-purple: hsl(280 65% 60%);
 }
 
 .dark {
-  --background: hsl(0 0% 0%);
-  --foreground: hsl(200 6.6667% 91.1765%);
-  --card: hsl(228 9.8039% 10%);
-  --card-foreground: hsl(0 0% 85.098%);
-  --popover: hsl(0 0% 0%);
-  --popover-foreground: hsl(200 6.6667% 91.1765%);
-  --primary: hsl(203.7736 87.6033% 52.549%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(195 15.3846% 94.902%);
-  --secondary-foreground: hsl(210 25% 7.8431%);
-  --muted: hsl(0 0% 9.4118%);
-  --muted-foreground: hsl(210 3.3898% 46.2745%);
-  --accent: hsl(205.7143 70% 7.8431%);
-  --accent-foreground: hsl(203.7736 87.6033% 52.549%);
-  --destructive: hsl(356.3033 90.5579% 54.3137%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(210 5.2632% 14.902%);
-  --input: hsl(207.6923 27.6596% 18.4314%);
-  --ring: hsl(202.8169 89.1213% 53.1373%);
-  --chart-1: hsl(203.8863 88.2845% 53.1373%);
-  --chart-2: hsl(159.7826 100% 36.0784%);
-  --chart-3: hsl(42.029 92.8251% 56.2745%);
-  --chart-4: hsl(147.1429 78.5047% 41.9608%);
-  --chart-5: hsl(341.4894 75.2% 50.9804%);
-  --sidebar: hsl(228 9.8039% 10%);
-  --sidebar-foreground: hsl(0 0% 85.098%);
-  --sidebar-primary: hsl(202.8169 89.1213% 53.1373%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(205.7143 70% 7.8431%);
-  --sidebar-accent-foreground: hsl(203.7736 87.6033% 52.549%);
-  --sidebar-border: hsl(205.7143 15.7895% 26.0784%);
-  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+  --background: hsl(240 10% 3.9%);
+  --foreground: hsl(0 0% 98%);
+  --card: hsl(240 10% 3.9%);
+  --card-foreground: hsl(0 0% 98%);
+  --popover: hsl(240 10% 3.9%);
+  --popover-foreground: hsl(0 0% 98%);
+  --primary: hsl(263 70% 50%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(240 3.7% 15.9%);
+  --secondary-foreground: hsl(0 0% 98%);
+  --muted: hsl(240 3.7% 15.9%);
+  --muted-foreground: hsl(240 5% 64.9%);
+  --accent: hsl(240 3.7% 15.9%);
+  --accent-foreground: hsl(0 0% 98%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(240 3.7% 15.9%);
+  --input: hsl(240 3.7% 15.9%);
+  --ring: hsl(263 70% 50%);
+  --chart-1: hsl(263 70% 50%);
+  --chart-2: hsl(142 76% 36%);
+  --chart-3: hsl(45 93% 47%);
+  --chart-4: hsl(21 90% 48%);
+  --chart-5: hsl(199 89% 48%);
+  --sidebar: hsl(240 10% 3.9%);
+  --sidebar-foreground: hsl(0 0% 98%);
+  --sidebar-primary: hsl(263 70% 50%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(240 3.7% 15.9%);
+  --sidebar-accent-foreground: hsl(0 0% 98%);
+  --sidebar-border: hsl(240 3.7% 15.9%);
+  --sidebar-ring: hsl(263 70% 50%);
 }
 
 @layer base {
@@ -168,38 +171,74 @@
   }
 
   .text-pokeball-red {
-    color: hsl(0 75% 42%);
+    color: hsl(0 84% 60%);
   }
 
   .text-pokeball-blue {
-    color: hsl(217 78% 51%);
+    color: hsl(217 91% 60%);
   }
 
   .bg-pokeball-red {
-    background-color: hsl(0 75% 42%);
+    background-color: hsl(0 84% 60%);
   }
 
   .bg-pokeball-blue {
-    background-color: hsl(217 78% 51%);
+    background-color: hsl(217 91% 60%);
   }
 
   .border-pokeball-red {
-    border-color: hsl(0 75% 42%);
+    border-color: hsl(0 84% 60%);
   }
 
   .hover\:bg-red-700:hover {
-    background-color: hsl(0 84% 32%);
+    background-color: hsl(0 84% 50%);
   }
 
   .hover\:bg-blue-700:hover {
-    background-color: hsl(217 91% 41%);
+    background-color: hsl(217 91% 50%);
   }
 
   .focus\:ring-pokeball-red:focus {
-    --tw-ring-color: hsl(0 75% 42%);
+    --tw-ring-color: hsl(0 84% 60%);
   }
 
   .focus\:border-pokeball-red:focus {
-    border-color: hsl(0 75% 42%);
+    border-color: hsl(0 84% 60%);
+  }
+
+  /* New gradient utilities */
+  .bg-gradient-primary {
+    background: linear-gradient(
+      135deg,
+      hsl(262 83% 58%) 0%,
+      hsl(280 65% 60%) 100%
+    );
+  }
+
+  .bg-gradient-secondary {
+    background: linear-gradient(
+      135deg,
+      hsl(322 65% 55%) 0%,
+      hsl(262 83% 58%) 100%
+    );
+  }
+
+  .bg-gradient-accent {
+    background: linear-gradient(
+      135deg,
+      hsl(45 93% 47%) 0%,
+      hsl(21 90% 48%) 100%
+    );
+  }
+
+  .text-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(262 83% 58%) 0%,
+      hsl(322 65% 55%) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
